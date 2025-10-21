@@ -30,6 +30,7 @@
       <div class="tab-navigation">
         <button class="tab-btn active" data-tab="generate">Generate</button>
         <button class="tab-btn" data-tab="manual">Manual Entry</button>
+        <button class="tab-btn" data-tab="alert">Quick Save</button>
       </div>
       
       <!-- Generate Password Tab -->
@@ -44,7 +45,11 @@
           <input type="text" id="customUserID" placeholder="Leave empty to use default" maxlength="100">
         </div>
         
-        <div class="input-group">
+        <div class="password-status" id="passwordStatus">
+          <!-- Dynamic content showing if password exists -->
+        </div>
+        
+        <div class="input-group" id="passwordGeneratorSection">
           <label for="passwordLength">Password Length</label>
           <select id="passwordLength">
             <option value="12">12 characters</option>
@@ -54,7 +59,7 @@
           </select>
         </div>
         
-        <div class="input-group">
+        <div class="input-group" id="passwordTypeSection">
           <label for="passwordType">Password Type</label>
           <select id="passwordType">
             <option value="mixed">Mixed (Letters + Numbers + Symbols)</option>
@@ -64,7 +69,7 @@
           </select>
         </div>
         
-        <div class="settings-grid">
+        <div class="settings-grid" id="settingsGrid">
           <div class="setting-item">
             <input type="checkbox" id="includeUppercase" checked>
             <label for="includeUppercase">Uppercase</label>
@@ -117,6 +122,43 @@
           <button id="generateForManualBtn" class="btn">Generate Strong Password</button>
         </div>
       </div>
+
+      <!-- Quick Save Tab -->
+      <div id="alertTab" class="tab-content">
+        <div class="alert-header">
+          <div class="alert-icon">🚨</div>
+          <h3>Quick Password Save</h3>
+        </div>
+        
+        <div class="alert-message">
+          <p>Detected login activity? Save the credentials quickly!</p>
+        </div>
+        
+        <div class="input-group">
+          <label for="alertWebsite">Website URL</label>
+          <input type="text" id="alertWebsite" placeholder="Auto-detected from current page" maxlength="200" readonly>
+        </div>
+        
+        <div class="input-group">
+          <label for="alertUserID">User ID</label>
+          <input type="text" id="alertUserID" placeholder="Enter the username you used" maxlength="100">
+        </div>
+        
+        <div class="input-group">
+          <label for="alertPassword">Password</label>
+          <input type="text" id="alertPassword" placeholder="Enter the password you used" maxlength="100">
+        </div>
+        
+        <div class="detected-fields" id="detectedFields">
+          <h4>Auto-Detected Fields</h4>
+          <div id="detectedFieldsList"></div>
+        </div>
+        
+        <div class="button-grid">
+          <button id="quickSaveBtn" class="btn btn-warning">💾 Quick Save</button>
+          <button id="scanPageBtn" class="btn btn-info">🔍 Scan Page for Fields</button>
+        </div>
+      </div>
       
       <div class="action-buttons">
         <button id="autoFillBtn" class="btn btn-success">Auto-Fill Current Page</button>
@@ -127,6 +169,7 @@
         <h3>Current Page</h3>
         <div id="currentPageInfo">Loading...</div>
         <div id="savedPasswordInfo" class="hidden"></div>
+        <div id="loginDetectionInfo" class="hidden"></div>
       </div>
     </div>
 
@@ -141,6 +184,18 @@
         <div class="modal-buttons">
           <button id="confirmUserChange" class="btn">Save</button>
           <button id="cancelUserChange" class="btn btn-secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Save Success Modal -->
+    <div id="quickSaveModal" class="modal hidden">
+      <div class="modal-content success">
+        <div class="success-icon">✅</div>
+        <h3>Credentials Saved!</h3>
+        <p>Your login credentials have been successfully saved.</p>
+        <div class="modal-buttons">
+          <button id="closeQuickSave" class="btn btn-success">Continue</button>
         </div>
       </div>
     </div>

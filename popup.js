@@ -1,124 +1,220 @@
-// DOM Elements
-const userSetup = document.getElementById('userSetup');
-const mainInterface = document.getElementById('mainInterface');
-const usernameInput = document.getElementById('username');
-const saveUserBtn = document.getElementById('saveUser');
-const websiteInput = document.getElementById('website');
-const customUserID = document.getElementById('customUserID');
-const passwordLength = document.getElementById('passwordLength');
-const passwordType = document.getElementById('passwordType');
-const passwordDisplay = document.getElementById('passwordDisplay');
-const generateBtn = document.getElementById('generateBtn');
-const copyBtn = document.getElementById('copyBtn');
-const saveGeneratedBtn = document.getElementById('saveGeneratedBtn');
-const autoFillBtn = document.getElementById('autoFillBtn');
-const viewPasswords = document.getElementById('viewPasswords');
-const currentUser = document.getElementById('currentUser');
-const changeUser = document.getElementById('changeUser');
-const changeUserModal = document.getElementById('changeUserModal');
-const newUsername = document.getElementById('newUsername');
-const confirmUserChange = document.getElementById('confirmUserChange');
-const cancelUserChange = document.getElementById('cancelUserChange');
-const currentPageInfo = document.getElementById('currentPageInfo');
-const savedPasswordInfo = document.getElementById('savedPasswordInfo');
+// Add these DOM elements to the existing ones
+const alertTab = document.getElementById('alertTab');
+const alertWebsite = document.getElementById('alertWebsite');
+const alertUserID = document.getElementById('alertUserID');
+const alertPassword = document.getElementById('alertPassword');
+const quickSaveBtn = document.getElementById('quickSaveBtn');
+const scanPageBtn = document.getElementById('scanPageBtn');
+const detectedFields = document.getElementById('detectedFields');
+const detectedFieldsList = document.getElementById('detectedFieldsList');
+const quickSaveModal = document.getElementById('quickSaveModal');
+const closeQuickSave = document.getElementById('closeQuickSave');
+const passwordStatus = document.getElementById('passwordStatus');
+const passwordGeneratorSection = document.getElementById('passwordGeneratorSection');
+const passwordTypeSection = document.getElementById('passwordTypeSection');
+const settingsGrid = document.getElementById('settingsGrid');
+const loginDetectionInfo = document.getElementById('loginDetectionInfo');
 
-// Manual Entry Elements
-const manualWebsite = document.getElementById('manualWebsite');
-const manualUserID = document.getElementById('manualUserID');
-const manualPassword = document.getElementById('manualPassword');
-const saveManualBtn = document.getElementById('saveManualBtn');
-const generateForManualBtn = document.getElementById('generateForManualBtn');
-const passwordStrength = document.getElementById('passwordStrength');
-
-// Tab Elements
-const tabBtns = document.querySelectorAll('.tab-btn');
-const tabContents = document.querySelectorAll('.tab-content');
-
-// Character sets
-const charSets = {
-  uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-  lowercase: 'abcdefghijklmnopqrstuvwxyz',
-  numbers: '0123456789',
-  symbols: '!@#$%^&*()_+-=[]{}|;:,.<>?'
-};
-
-let currentPassword = '';
-let userData = null;
-let currentTabInfo = null;
-
-// Encryption key (in a real extension, this would be derived from a master password)
-const ENCRYPTION_KEY = 'password-manager-secure-key-2024';
-
-// Initialize the popup
-document.addEventListener('DOMContentLoaded', async () => {
-  await loadUserData();
-  setupEventListeners();
-  setupTabNavigation();
-  await loadCurrentTabInfo();
-});
-
-async function loadUserData() {
-  const result = await chrome.storage.local.get(['userData']);
-  userData = result.userData;
-  
-  if (!userData || !userData.username) {
-    userSetup.classList.remove('hidden');
-  } else {
-    mainInterface.classList.remove('hidden');
-    currentUser.textContent = `User: ${userData.username}`;
-    await checkForSavedPassword();
-  }
-}
-
+// Add to existing setupEventListeners function
 function setupEventListeners() {
-  saveUserBtn.addEventListener('click', saveUser);
-  generateBtn.addEventListener('click', generatePassword);
-  copyBtn.addEventListener('click', copyPassword);
-  saveGeneratedBtn.addEventListener('click', () => savePassword('generated'));
-  saveManualBtn.addEventListener('click', () => savePassword('manual'));
-  autoFillBtn.addEventListener('click', autoFillCurrentPage);
-  viewPasswords.addEventListener('click', viewAllPasswords);
-  changeUser.addEventListener('click', showChangeUserModal);
-  confirmUserChange.addEventListener('click', confirmUserChangeHandler);
-  cancelUserChange.addEventListener('click', hideChangeUserModal);
-  generateForManualBtn.addEventListener('click', generatePasswordForManual);
-  manualPassword.addEventListener('input', checkPasswordStrength);
+  // ... existing event listeners ...
   
-  websiteInput.addEventListener('input', checkAutoFillAvailability);
-  customUserID.addEventListener('input', checkAutoFillAvailability);
-  manualWebsite.addEventListener('input', updateManualFromCurrent);
-}
-
-function setupTabNavigation() {
-  tabBtns.forEach(btn => {
+  quickSaveBtn.addEventListener('click', quickSavePassword);
+  scanPageBtn.addEventListener('click', scanPageForFields);
+  closeQuickSave.addEventListener('click', () => quickSaveModal.classList.add('hidden'));
+  
+  // Add tab button for alert tab
+  document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const tabName = btn.getAttribute('data-tab');
       
-      // Update active tab button
       tabBtns.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       
-      // Show corresponding tab content
       tabContents.forEach(content => content.classList.remove('active'));
       document.getElementById(`${tabName}Tab`).classList.add('active');
       
-      // Update manual tab with current page info
       if (tabName === 'manual' && currentTabInfo) {
         updateManualFromCurrent();
+      } else if (tabName === 'alert' && currentTabInfo) {
+        updateAlertFromCurrent();
       }
     });
   });
 }
 
-function updateManualFromCurrent() {
-  if (!manualWebsite.value && currentTabInfo) {
-    manualWebsite.value = currentTabInfo.url;
+// Add this function to update alert tab
+function updateAlertFromCurrent() {
+  if (currentTabInfo) {
+    alertWebsite.value = currentTabInfo.url;
   }
-  if (!manualUserID.value && userData) {
-    manualUserID.value = userData.username;
+  if (userData) {
+    alertUserID.value = userData.username;
+  }
+  scanPageForFields(); // Auto-scan when opening alert tab
+}
+
+// Add this function to check password status
+async function updatePasswordStatus() {
+  if (!userData || !userData.passwords || !currentTabInfo) return;
+  
+  const currentUrl = currentTabInfo.url;
+  const exactMatch = userData.passwords.find(p => p.website === currentUrl);
+  
+  if (exactMatch) {
+    passwordStatus.innerHTML = `
+      <div class="password-exists-indicator">
+        <span class="exists-badge">✅</span>
+        <strong>Password already saved for this page</strong>
+        <p>User ID: ${exactMatch.userID}</p>
+      </div>
+    `;
+    
+    // Hide generator sections if password exists
+    passwordGeneratorSection.style.display = 'none';
+    passwordTypeSection.style.display = 'none';
+    settingsGrid.style.display = 'none';
+    document.getElementById('generateBtn').style.display = 'none';
+    
+  } else {
+    passwordStatus.innerHTML = `
+      <div class="password-missing-indicator">
+        <span class="missing-badge">⚠️</span>
+        <strong>No password saved for this page</strong>
+        <p>Generate a new password or enter one manually</p>
+      </div>
+    `;
+    
+    // Show generator sections
+    passwordGeneratorSection.style.display = 'block';
+    passwordTypeSection.style.display = 'block';
+    settingsGrid.style.display = 'grid';
+    document.getElementById('generateBtn').style.display = 'block';
   }
 }
 
+// Add this function to scan page for login fields
+async function scanPageForFields() {
+  if (!currentTabInfo) return;
+  
+  try {
+    const response = await chrome.tabs.sendMessage(currentTabInfo.id, {
+      action: 'scanLoginFields'
+    });
+    
+    if (response && response.fields) {
+      displayDetectedFields(response.fields);
+    } else {
+      detectedFieldsList.innerHTML = '<p class="no-fields">No login fields detected on this page.</p>';
+    }
+  } catch (error) {
+    detectedFieldsList.innerHTML = '<p class="scan-error">Could not scan page. Make sure you\'re on a login page.</p>';
+  }
+}
+
+function displayDetectedFields(fields) {
+  if (!fields.username && !fields.password) {
+    detectedFieldsList.innerHTML = '<p class="no-fields">No username or password fields found.</p>';
+    return;
+  }
+  
+  let html = '<div class="detected-fields-grid">';
+  
+  if (fields.username) {
+    html += `
+      <div class="field-item">
+        <span class="field-type">👤 Username Field:</span>
+        <span class="field-value">${fields.username.value || 'Empty'}</span>
+        <button class="btn-small btn-copy" data-value="${fields.username.value}">Use</button>
+      </div>
+    `;
+  }
+  
+  if (fields.password) {
+    html += `
+      <div class="field-item">
+        <span class="field-type">🔒 Password Field:</span>
+        <span class="field-value">${fields.password.value ? '••••••••' : 'Empty'}</span>
+        <button class="btn-small btn-copy" data-value="${fields.password.value}">Use</button>
+      </div>
+    `;
+  }
+  
+  html += '</div>';
+  detectedFieldsList.innerHTML = html;
+  
+  // Add event listeners to use buttons
+  detectedFieldsList.querySelectorAll('.btn-copy').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const value = btn.getAttribute('data-value');
+      const fieldType = btn.closest('.field-item').querySelector('.field-type').textContent;
+      
+      if (fieldType.includes('Username')) {
+        alertUserID.value = value;
+      } else if (fieldType.includes('Password')) {
+        alertPassword.value = value;
+      }
+      
+      btn.textContent = '✓ Used';
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.textContent = 'Use';
+        btn.disabled = false;
+      }, 2000);
+    });
+  });
+}
+
+// Add this function for quick save
+async function quickSavePassword() {
+  const website = alertWebsite.value.trim();
+  const userID = alertUserID.value.trim();
+  const password = alertPassword.value.trim();
+  
+  if (!website || !userID || !password) {
+    alert('Please fill in all fields for quick save');
+    return;
+  }
+  
+  try {
+    new URL(website); // Validate URL format
+  } catch {
+    alert('Please enter a valid URL');
+    return;
+  }
+  
+  // Encrypt the password before saving
+  const encryptedPassword = await encryptPassword(password);
+  
+  const passwordEntry = {
+    website: website,
+    userID: userID,
+    password: encryptedPassword,
+    timestamp: new Date().toISOString(),
+    length: password.length,
+    type: 'quick-save'
+  };
+  
+  // Remove existing entry for this exact website if it exists
+  userData.passwords = userData.passwords.filter(p => p.website !== website);
+  
+  // Add new entry
+  userData.passwords.unshift(passwordEntry);
+  
+  await chrome.storage.local.set({ userData });
+  
+  // Show success modal
+  quickSaveModal.classList.remove('hidden');
+  
+  // Clear fields after save
+  alertPassword.value = '';
+  
+  // Update status everywhere
+  await updatePasswordStatus();
+  await checkForSavedPassword();
+}
+
+// Enhanced loadCurrentTabInfo function
 async function loadCurrentTabInfo() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab && tab.url) {
@@ -136,7 +232,12 @@ async function loadCurrentTabInfo() {
       `;
       
       websiteInput.value = fullUrl;
+      manualWebsite.value = fullUrl;
+      alertWebsite.value = fullUrl;
+      
       await checkForSavedPassword();
+      await updatePasswordStatus();
+      await checkForLoginActivity();
       generatePassword();
     } catch (e) {
       currentPageInfo.textContent = 'Invalid URL';
@@ -144,6 +245,48 @@ async function loadCurrentTabInfo() {
   }
 }
 
+// Add this function to check for login activity
+async function checkForLoginActivity() {
+  if (!currentTabInfo) return;
+  
+  try {
+    const response = await chrome.tabs.sendMessage(currentTabInfo.id, {
+      action: 'checkLoginActivity'
+    });
+    
+    if (response && response.hasLoginActivity) {
+      loginDetectionInfo.innerHTML = `
+        <div class="login-activity-indicator">
+          <span class="activity-badge">🔍</span>
+          <strong>Login activity detected!</strong>
+          <p>Use the "Quick Save" tab to save these credentials.</p>
+          ${response.fields ? `
+            <div class="detected-credentials">
+              <strong>Detected:</strong> 
+              ${response.fields.username ? `Username: ${response.fields.username.value}` : ''}
+              ${response.fields.password ? `Password: ••••••••` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+      loginDetectionInfo.classList.remove('hidden');
+      
+      // Auto-switch to Quick Save tab if credentials detected
+      if (response.fields && (response.fields.username?.value || response.fields.password?.value)) {
+        setTimeout(() => {
+          document.querySelector('[data-tab="alert"]').click();
+        }, 1000);
+      }
+    } else {
+      loginDetectionInfo.classList.add('hidden');
+    }
+  } catch (error) {
+    // Page might not be ready or content script not loaded
+    loginDetectionInfo.classList.add('hidden');
+  }
+}
+
+// Update the existing checkForSavedPassword function
 async function checkForSavedPassword() {
   if (!userData || !userData.passwords || !currentTabInfo) return;
   
@@ -163,316 +306,25 @@ async function checkForSavedPassword() {
     autoFillBtn.disabled = false;
     customUserID.value = exactMatch.userID;
     manualUserID.value = exactMatch.userID;
+    alertUserID.value = exactMatch.userID;
   } else {
     savedPasswordInfo.classList.add('hidden');
     autoFillBtn.disabled = true;
   }
 }
 
-function checkAutoFillAvailability() {
-  const website = websiteInput.value.trim();
-  if (!website) {
-    autoFillBtn.disabled = true;
-    return;
-  }
+// Call updatePasswordStatus when user data loads
+async function loadUserData() {
+  const result = await chrome.storage.local.get(['userData']);
+  userData = result.userData;
   
-  const hasSavedPassword = userData?.passwords?.some(p => p.website === website);
-  autoFillBtn.disabled = !hasSavedPassword;
-}
-
-function checkPasswordStrength() {
-  const password = manualPassword.value;
-  if (!password) {
-    passwordStrength.textContent = '';
-    return;
-  }
-  
-  let strength = 0;
-  let feedback = [];
-  
-  // Length check
-  if (password.length >= 8) strength += 1;
-  else feedback.push('at least 8 characters');
-  
-  // Complexity checks
-  if (/[a-z]/.test(password)) strength += 1;
-  else feedback.push('lowercase letters');
-  
-  if (/[A-Z]/.test(password)) strength += 1;
-  else feedback.push('uppercase letters');
-  
-  if (/[0-9]/.test(password)) strength += 1;
-  else feedback.push('numbers');
-  
-  if (/[^a-zA-Z0-9]/.test(password)) strength += 1;
-  else feedback.push('special characters');
-  
-  // Update strength indicator
-  const strengthText = ['Very Weak', 'Weak', 'Fair', 'Strong', 'Very Strong'][strength] || 'Very Weak';
-  const strengthColor = ['#ff4444', '#ff8800', '#ffbb33', '#00C851', '#007E33'][strength] || '#ff4444';
-  
-  passwordStrength.innerHTML = `
-    <span style="color: ${strengthColor}">Strength: ${strengthText}</span>
-    ${feedback.length > 0 ? `<br><small>Add: ${feedback.slice(0, 2).join(', ')}</small>` : ''}
-  `;
-}
-
-async function saveUser() {
-  const username = usernameInput.value.trim();
-  if (!username) {
-    alert('Please enter a username');
-    return;
-  }
-  
-  userData = {
-    username: username,
-    createdAt: new Date().toISOString(),
-    passwords: []
-  };
-  
-  await chrome.storage.local.set({ userData });
-  userSetup.classList.add('hidden');
-  mainInterface.classList.remove('hidden');
-  currentUser.textContent = `User: ${username}`;
-  await checkForSavedPassword();
-}
-
-function generatePassword() {
-  const length = parseInt(passwordLength.value);
-  const type = passwordType.value;
-  
-  let charset = '';
-  const includeUppercase = document.getElementById('includeUppercase').checked;
-  const includeLowercase = document.getElementById('includeLowercase').checked;
-  const includeNumbers = document.getElementById('includeNumbers').checked;
-  const includeSymbols = document.getElementById('includeSymbols').checked;
-  
-  if (type === 'mixed' || type === 'alphanumeric' || type === 'letters') {
-    if (includeUppercase) charset += charSets.uppercase;
-    if (includeLowercase) charset += charSets.lowercase;
-  }
-  
-  if (type === 'mixed' || type === 'alphanumeric' || type === 'numbers') {
-    if (includeNumbers) charset += charSets.numbers;
-  }
-  
-  if (type === 'mixed') {
-    if (includeSymbols) charset += charSets.symbols;
-  }
-  
-  if (!charset) {
-    charset = charSets.lowercase + charSets.uppercase + charSets.numbers;
-  }
-  
-  let password = '';
-  for (let i = 0; i < length; i++) {
-    const randomIndex = Math.floor(Math.random() * charset.length);
-    password += charset[randomIndex];
-  }
-  
-  currentPassword = password;
-  passwordDisplay.textContent = password;
-  passwordDisplay.style.color = '#333';
-  checkPasswordStrengthForGenerated(password);
-}
-
-function generatePasswordForManual() {
-  generatePassword();
-  manualPassword.value = currentPassword;
-  checkPasswordStrength();
-}
-
-function checkPasswordStrengthForGenerated(password) {
-  let strength = 0;
-  if (password.length >= 8) strength += 1;
-  if (/[a-z]/.test(password)) strength += 1;
-  if (/[A-Z]/.test(password)) strength += 1;
-  if (/[0-9]/.test(password)) strength += 1;
-  if (/[^a-zA-Z0-9]/.test(password)) strength += 1;
-  
-  const strengthText = ['Very Weak', 'Weak', 'Fair', 'Strong', 'Very Strong'][strength] || 'Very Weak';
-  const strengthColor = ['#ff4444', '#ff8800', '#ffbb33', '#00C851', '#007E33'][strength] || '#ff4444';
-  
-  passwordDisplay.innerHTML = `
-    ${password}<br>
-    <small style="color: ${strengthColor}">Strength: ${strengthText}</small>
-  `;
-}
-
-async function copyPassword() {
-  if (!currentPassword) {
-    alert('Please generate a password first');
-    return;
-  }
-  
-  try {
-    await navigator.clipboard.writeText(currentPassword);
-    passwordDisplay.textContent = '✓ Copied to clipboard!';
-    passwordDisplay.style.color = '#4CAF50';
-    setTimeout(() => {
-      passwordDisplay.textContent = currentPassword;
-      passwordDisplay.style.color = '#333';
-    }, 1500);
-  } catch (err) {
-    alert('Failed to copy password: ' + err);
-  }
-}
-
-async function savePassword(type) {
-  let website, userID, password;
-  
-  if (type === 'generated') {
-    if (!currentPassword) {
-      alert('Please generate a password first');
-      return;
-    }
-    website = websiteInput.value.trim();
-    userID = customUserID.value.trim() || userData.username;
-    password = currentPassword;
-  } else { // manual
-    website = manualWebsite.value.trim();
-    userID = manualUserID.value.trim();
-    password = manualPassword.value.trim();
-    
-    if (!website || !userID || !password) {
-      alert('Please fill in all fields');
-      return;
-    }
-  }
-  
-  if (!website) {
-    alert('Please enter a website URL');
-    return;
-  }
-  
-  try {
-    new URL(website); // Validate URL format
-  } catch {
-    alert('Please enter a valid URL (include http:// or https://)');
-    return;
-  }
-  
-  if (!userID) {
-    alert('Please enter a User ID');
-    return;
-  }
-  
-  // Encrypt the password before saving
-  const encryptedPassword = await encryptPassword(password);
-  
-  const passwordEntry = {
-    website: website,
-    userID: userID,
-    password: encryptedPassword, // Store encrypted
-    timestamp: new Date().toISOString(),
-    length: password.length,
-    type: type === 'generated' ? passwordType.value : 'manual'
-  };
-  
-  // Remove existing entry for this exact website if it exists
-  userData.passwords = userData.passwords.filter(p => p.website !== website);
-  
-  // Add new entry
-  userData.passwords.unshift(passwordEntry);
-  
-  await chrome.storage.local.set({ userData });
-  
-  if (type === 'generated') {
-    passwordDisplay.textContent = '✓ Password saved!';
-    passwordDisplay.style.color = '#4CAF50';
+  if (!userData || !userData.username) {
+    userSetup.classList.remove('hidden');
   } else {
-    manualPassword.value = '';
-    manualPassword.dispatchEvent(new Event('input'));
-    alert('✓ Password saved successfully!');
+    mainInterface.classList.remove('hidden');
+    currentUser.textContent = `User: ${userData.username}`;
+    await checkForSavedPassword();
+    await updatePasswordStatus();
+    await checkForLoginActivity();
   }
-  
-  checkAutoFillAvailability();
-  await checkForSavedPassword();
-}
-
-// Simple encryption (in production, use more secure methods)
-async function encryptPassword(password) {
-  // Simple XOR encryption for demonstration
-  // In production, use Web Crypto API with proper key derivation
-  let encrypted = '';
-  for (let i = 0; i < password.length; i++) {
-    const keyChar = ENCRYPTION_KEY.charCodeAt(i % ENCRYPTION_KEY.length);
-    const passChar = password.charCodeAt(i);
-    encrypted += String.fromCharCode(passChar ^ keyChar);
-  }
-  return btoa(encrypted); // Base64 encode
-}
-
-async function decryptPassword(encryptedPassword) {
-  try {
-    const decoded = atob(encryptedPassword);
-    let decrypted = '';
-    for (let i = 0; i < decoded.length; i++) {
-      const keyChar = ENCRYPTION_KEY.charCodeAt(i % ENCRYPTION_KEY.length);
-      const encChar = decoded.charCodeAt(i);
-      decrypted += String.fromCharCode(encChar ^ keyChar);
-    }
-    return decrypted;
-  } catch (error) {
-    console.error('Decryption error:', error);
-    return '[Decryption Error]';
-  }
-}
-
-async function autoFillCurrentPage() {
-  if (!currentTabInfo) {
-    alert('No active tab found');
-    return;
-  }
-  
-  const website = websiteInput.value.trim();
-  const savedPassword = userData.passwords.find(p => p.website === website);
-  
-  if (!savedPassword) {
-    alert('No saved password found for this exact URL');
-    return;
-  }
-  
-  try {
-    const decryptedPassword = await decryptPassword(savedPassword.password);
-    await chrome.tabs.sendMessage(currentTabInfo.id, {
-      action: 'autoFillExact',
-      password: decryptedPassword,
-      username: savedPassword.userID
-    });
-    
-    passwordDisplay.textContent = '✓ Auto-fill sent!';
-    passwordDisplay.style.color = '#4CAF50';
-    
-    // Close popup after successful auto-fill
-    setTimeout(() => window.close(), 1000);
-  } catch (error) {
-    alert('Auto-fill failed. The page might not be ready or might be restricted.');
-  }
-}
-
-function viewAllPasswords() {
-  chrome.tabs.create({ url: chrome.runtime.getURL('passwords.html') });
-}
-
-function showChangeUserModal() {
-  newUsername.value = userData.username;
-  changeUserModal.classList.remove('hidden');
-}
-
-function hideChangeUserModal() {
-  changeUserModal.classList.add('hidden');
-}
-
-async function confirmUserChangeHandler() {
-  const newUser = newUsername.value.trim();
-  if (!newUser) {
-    alert('Please enter a username');
-    return;
-  }
-  
-  userData.username = newUser;
-  await chrome.storage.local.set({ userData });
-  currentUser.textContent = `User: ${newUser}`;
-  hideChangeUserModal();
 }
