@@ -1,4 +1,4 @@
-<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fhits.dwyl.com%2Fwaseemofficial%2F{env.}.json%3Fcolor%3Dpink"/>
+<img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fhits.dwyl.com%2Fwaseemofficial%2Fchrome_extensions_password.json%3Fcolor%3Dpink"/>
 
 
 
@@ -22,7 +22,7 @@
 </a>
 <br>
 
-<img src="https://img.shields.io/github/license/waseemofficial/{env.}.svg?style=flat"/> <img src="https://img.shields.io/github/languages/top/waseemofficial/{env.}?style=flat"/> <img src="https://img.shields.io/github/stars/waseemofficial/{env.}.svg?colorB=orange&style=flat"/> <img sec="https://img.shields.io/github/languages/top/waseemofficial/{env.}.svg?style=flat"/> <img src="https://img.shields.io/github/languages/code-size/waseemofficial/{env.}.svg?style=flat"/> <img src="https://img.shields.io/github/issues-raw/waseemofficial/{env.}.svg?style=flat" />
+<img src="https://img.shields.io/github/license/waseemofficial/chrome_extensions_password.svg?style=flat"/> <img src="https://img.shields.io/github/languages/top/waseemofficial/chrome_extensions_password?style=flat"/> <img src="https://img.shields.io/github/stars/waseemofficial/chrome_extensions_password.svg?colorB=orange&style=flat"/> <img sec="https://img.shields.io/github/languages/top/waseemofficial/chrome_extensions_password.svg?style=flat"/> <img src="https://img.shields.io/github/languages/code-size/waseemofficial/chrome_extensions_password.svg?style=flat"/> <img src="https://img.shields.io/github/issues-raw/waseemofficial/chrome_extensions_password.svg?style=flat" />
 </div>
 
 <div align="center"> 
@@ -61,7 +61,7 @@
 
 <div align="left">
  
-# Title
+# Chrome Extensions Password
 
 ==Array==
 </div>

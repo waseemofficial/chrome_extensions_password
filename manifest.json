@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Advanced Password Manager Pro",
+  "version": "3.0.0",
+  "description": "Generate, store, and auto-fill passwords with advanced security features",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "tabs",
+    "webRequest",
+    "webRequestAuthProvider"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Password Manager Pro"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_end",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["popup.html", "passwords.html"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- User Setup (shown only first time) -->
+    <div id="userSetup" class="user-setup hidden">
+      <h2>Welcome! 👋</h2>
+      <p class="welcome">Set up your password manager</p>
+      <div class="input-group">
+        <label for="username">Your Default User ID</label>
+        <input type="text" id="username" placeholder="Enter your default user ID" maxlength="50">
+      </div>
+      <button id="saveUser" class="btn">Save & Continue</button>
+    </div>
+
+    <!-- Main Interface (shown after setup) -->
+    <div id="mainInterface" class="hidden">
+      <div class="header">
+        <h2>🔐 Password Manager Pro</h2>
+        <div class="user-info">
+          <span id="currentUser">User: Loading...</span>
+          <button id="changeUser" class="btn-small">Change</button>
+        </div>
+      </div>
+      
+      <div class="tab-navigation">
+        <button class="tab-btn active" data-tab="generate">Generate</button>
+        <button class="tab-btn" data-tab="manual">Manual Entry</button>
+      </div>
+      
+      <!-- Generate Password Tab -->
+      <div id="generateTab" class="tab-content active">
+        <div class="input-group">
+          <label for="website">Website URL</label>
+          <input type="text" id="website" placeholder="e.g., https://example.com/login" maxlength="200">
+        </div>
+        
+        <div class="input-group">
+          <label for="customUserID">Custom User ID for this website</label>
+          <input type="text" id="customUserID" placeholder="Leave empty to use default" maxlength="100">
+        </div>
+        
+        <div class="input-group">
+          <label for="passwordLength">Password Length</label>
+          <select id="passwordLength">
+            <option value="12">12 characters</option>
+            <option value="16" selected>16 characters</option>
+            <option value="20">20 characters</option>
+            <option value="24">24 characters</option>
+          </select>
+        </div>
+        
+        <div class="input-group">
+          <label for="passwordType">Password Type</label>
+          <select id="passwordType">
+            <option value="mixed">Mixed (Letters + Numbers + Symbols)</option>
+            <option value="alphanumeric">Alphanumeric Only</option>
+            <option value="letters">Letters Only</option>
+            <option value="numbers">Numbers Only</option>
+          </select>
+        </div>
+        
+        <div class="settings-grid">
+          <div class="setting-item">
+            <input type="checkbox" id="includeUppercase" checked>
+            <label for="includeUppercase">Uppercase</label>
+          </div>
+          <div class="setting-item">
+            <input type="checkbox" id="includeLowercase" checked>
+            <label for="includeLowercase">Lowercase</label>
+          </div>
+          <div class="setting-item">
+            <input type="checkbox" id="includeNumbers" checked>
+            <label for="includeNumbers">Numbers</label>
+          </div>
+          <div class="setting-item">
+            <input type="checkbox" id="includeSymbols" checked>
+            <label for="includeSymbols">Symbols</label>
+          </div>
+        </div>
+        
+        <div class="password-display" id="passwordDisplay">
+          Click "Generate" to create a password
+        </div>
+        
+        <div class="button-grid">
+          <button id="generateBtn" class="btn">Generate Password</button>
+          <button id="copyBtn" class="btn btn-copy">Copy Password</button>
+          <button id="saveGeneratedBtn" class="btn btn-secondary">Save Generated Password</button>
+        </div>
+      </div>
+      
+      <!-- Manual Entry Tab -->
+      <div id="manualTab" class="tab-content">
+        <div class="input-group">
+          <label for="manualWebsite">Website URL</label>
+          <input type="text" id="manualWebsite" placeholder="e.g., https://example.com/login" maxlength="200">
+        </div>
+        
+        <div class="input-group">
+          <label for="manualUserID">User ID</label>
+          <input type="text" id="manualUserID" placeholder="Enter user ID" maxlength="100">
+        </div>
+        
+        <div class="input-group">
+          <label for="manualPassword">Password</label>
+          <input type="text" id="manualPassword" placeholder="Enter your password" maxlength="100">
+          <div class="password-strength" id="passwordStrength"></div>
+        </div>
+        
+        <div class="button-grid">
+          <button id="saveManualBtn" class="btn btn-success">Save Manual Password</button>
+          <button id="generateForManualBtn" class="btn">Generate Strong Password</button>
+        </div>
+      </div>
+      
+      <div class="action-buttons">
+        <button id="autoFillBtn" class="btn btn-success">Auto-Fill Current Page</button>
+        <button id="viewPasswords" class="btn btn-info">View All Passwords</button>
+      </div>
+      
+      <div class="current-page-info">
+        <h3>Current Page</h3>
+        <div id="currentPageInfo">Loading...</div>
+        <div id="savedPasswordInfo" class="hidden"></div>
+      </div>
+    </div>
+
+    <!-- Change User Modal -->
+    <div id="changeUserModal" class="modal hidden">
+      <div class="modal-content">
+        <h3>Change Default User ID</h3>
+        <div class="input-group">
+          <label for="newUsername">New Default User ID</label>
+          <input type="text" id="newUsername" placeholder="Enter new user ID">
+        </div>
+        <div class="modal-buttons">
+          <button id="confirmUserChange" class="btn">Save</button>
+          <button id="cancelUserChange" class="btn btn-secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>
