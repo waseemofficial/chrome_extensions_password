@@ -8,8 +8,7 @@
     "activeTab",
     "scripting",
     "tabs",
-    "webRequest",
-    "webRequestAuthProvider"
+    "notifications"
   ],
   "host_permissions": [
     "http://*/*",
@@ -32,7 +31,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["popup.html", "passwords.html"],
+      "resources": ["popup.html", "passwords.html", "styles.css"],
       "matches": ["<all_urls>"]
     }
   ]
